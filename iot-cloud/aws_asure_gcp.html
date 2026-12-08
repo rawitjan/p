@@ -1,0 +1,1997 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS, Microsoft Azure және Google Cloud платформаларын салыстыру · IaaS, PaaS, SaaS</title>
+
+  <!-- Google Fonts: IBM Plex Sans және IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. ЖАҢА SWISS EDITORIAL LIGHT ДИЗАЙН ЖҮЙЕСІ (DESIGN TOKENS)
+       ========================================================================== */
+    :root {
+      --bg-stage: #e4e2dc;
+      --bg-paper: #faf9f6;
+      --bg-surface: #ffffff;
+      --bg-tint: #f3f1ec;
+      --bg-tint-strong: #eae7e0;
+
+      --ink-100: #141413;
+      --ink-70: #4a4944;
+      --ink-50: #76746e;
+      --ink-30: #a8a59e;
+
+      --line-subtle: #e5e2db;
+      --line-strong: #cfc9be;
+      --line-ink: #141413;
+
+      /* Негізгі редакциялық акцент (Cobalt Ink) */
+      --accent: #1d4ed8;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      /* Провайдерлер палитрасы (жылы фонға үйлесімді) */
+      --aws: #c2410c;
+      --aws-bright: #f59e0b;
+      --aws-bg: #fff7ed;
+      --aws-border: #fed7aa;
+
+      --azure: #0369a1;
+      --azure-bright: #0284c7;
+      --azure-bg: #f0f9ff;
+      --azure-border: #bae6fd;
+
+      --gcp: #047857;
+      --gcp-bright: #10b981;
+      --gcp-bg: #ecfdf5;
+      --gcp-border: #a7f3d0;
+
+      /* Модельдер түсі */
+      --iaas: #1d4ed8;
+      --iaas-bg: #eff6ff;
+      --paas: #6d28d9;
+      --paas-bg: #f5f3ff;
+      --saas: #047857;
+      --saas-bg: #ecfdf5;
+
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-stage);
+      color: var(--ink-100);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. МАСШТАБТАЛАТЫН 1920x1080 СЛАЙД ҚАҢҚАСЫ
+       ========================================================================== */
+    .deck-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .deck-frame {
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      background: var(--bg-paper);
+      color: var(--ink-100);
+      transform-origin: center center;
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow:
+        0 30px 80px -20px rgba(20, 20, 19, 0.22),
+        0 0 0 1px rgba(20, 20, 19, 0.1);
+    }
+
+    /* Нәзік архитектуралық сызықты фон */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 50px 84px 72px;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .slide[hidden] {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. АНИМАЦИЯЛАР
+       ========================================================================== */
+    @keyframes revealUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drawRule {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .anim-up {
+      animation: revealUp 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .anim-rule {
+      animation: drawRule 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      transform-origin: left center;
+    }
+
+    /* ==========================================================================
+       4. РЕДАКЦИЯЛЫҚ КОМПОНЕНТТЕР (SWISS EDITORIAL ELEMENTS)
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--ink-100);
+      margin-bottom: 26px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-70);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--ink-100);
+    }
+
+    .top-bar-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink-100);
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 15px;
+    }
+
+    .slide-header {
+      margin-bottom: 24px;
+    }
+
+    .slide-h2 {
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--ink-100);
+    }
+
+    .slide-lead {
+      font-size: 22px;
+      line-height: 1.48;
+      color: var(--ink-70);
+      margin-top: 10px;
+      max-width: 1520px;
+    }
+
+    /* Редакциялық карточкалар */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 26px 28px;
+      box-shadow: 0 2px 8px rgba(20, 20, 19, 0.03);
+    }
+
+    .panel-tint {
+      background: var(--bg-tint);
+      border: 1px solid var(--line-subtle);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .callout-box {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 16px 22px;
+      border-radius: 0 10px 10px 0;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--ink-100);
+    }
+
+    /* Төменгі прогресс-жолақ және колонтитул */
+    .slide-footer {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-subtle);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--ink-50);
+    }
+
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--line-subtle);
+      z-index: 20;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Кестелер */
+    .ed-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ed-table th {
+      background: var(--bg-tint);
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-100);
+      border-bottom: 1.5px solid var(--ink-100);
+    }
+
+    .ed-table td {
+      padding: 13px 20px;
+      font-size: 18px;
+      color: var(--ink-70);
+      border-bottom: 1px solid var(--line-subtle);
+      vertical-align: middle;
+    }
+
+    .ed-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ed-table tr:nth-child(even) td {
+      background: #fcfbf9;
+    }
+
+    /* Матрица ұяшықтары */
+    .m-cell {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .m-user {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .m-prov {
+      background: #eae7e0;
+      color: #4a4944;
+    }
+
+    /* ==========================================================================
+       5. ТӨМЕНГІ БАСҚАРУ ПАНЕЛІ (HUD)
+       ========================================================================== */
+    .hud-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(20, 20, 19, 0.9);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.35);
+      z-index: 60;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .hud-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: #ffffff;
+      color: var(--ink-100);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 4px;
+    }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.2s ease;
+    }
+
+    .hud-dot.active {
+      width: 22px;
+      background: #ffffff;
+    }
+
+    .hud-counter {
+      min-width: 58px;
+      text-align: center;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck-stage">
+  <div class="deck-frame" id="deck-frame">
+    <!-- Жоғарғы прогресс жолағы -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width: 6.66%;"></div>
+    </div>
+
+    <!-- ========================================================================
+         СЛАЙД 01: ТИТУЛДЫҚ СЛАЙД (ТЕК ТАҚЫРЫП ЖӘНЕ АВТОР)
+         ======================================================================== -->
+    <section class="slide" data-idx="0" style="justify-content: center; padding: 90px 140px;">
+      <!-- Сол жақ редакциялық тік акцент сызығы -->
+      <div style="position: absolute; left: 84px; top: 90px; bottom: 90px; width: 4px; background: var(--ink-100);"></div>
+
+      <div style="max-width: 1480px; padding-left: 24px;">
+        <div class="anim-up" style="animation-delay: 0ms; font-family: var(--font-mono); font-size: 20px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">
+          Курстық жұмыс
+        </div>
+
+        <h1 class="anim-up" style="animation-delay: 110ms; font-size: 68px; font-weight: 700; line-height: 1.16; letter-spacing: -0.025em; margin-top: 28px; color: var(--ink-100);">
+          AWS, Microsoft Azure және Google Cloud платформаларын салыстыру.<br>
+          <span style="color: var(--accent);">IaaS, PaaS және SaaS</span> бұлттық қызметтерінің ерекшеліктері.
+        </h1>
+
+        <div class="anim-rule" style="animation-delay: 220ms; width: 100%; height: 1.5px; background: var(--line-strong); margin: 56px 0 36px;"></div>
+
+        <div class="anim-up" style="animation-delay: 300ms; font-size: 30px; color: var(--ink-70);">
+          Орындаған: <strong style="color: var(--ink-100); font-weight: 700;">Рашитов Ришат</strong>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>КУРСТЫҚ ЖҰМЫСТЫ ҚОРҒАУ</span>
+        <span>01 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 02: БҰЛТТЫҚ ТЕХНОЛОГИЯ ДЕГЕН НЕ? (ҚАРАПАЙЫМ ТІЛМЕН)
+         ======================================================================== -->
+    <section class="slide" data-idx="1" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">01</span><span>БҰЛТТЫҚ ЕСЕПТЕУЛЕР НЕГІЗІ</span></div>
+        <span>CLOUD COMPUTING</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Бұлттық технология деген не? Қарапайым мысал</h2>
+        <p class="slide-lead">
+          Бұлт (Cloud) — компьютерлік қуатты (процессор, жады, диск) өзіңізге сатып алмай, интернет арқылы алыстағы үлкен дата-орталықтан жалға алу жүйесі.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Өмірлік аналогия (Электр генераторы vs Электр желісі) -->
+        <div class="panel anim-up" style="animation-delay: 120ms; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="tag" style="background: var(--aws-bg); color: var(--aws); border: 1px solid var(--aws-border);">ӨМІРЛІК АНАЛОГИЯ: ЭЛЕКТР ҚУАТЫ</span>
+            <span style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-50);">On-Premises vs Cloud</span>
+          </div>
+
+          <svg viewBox="0 0 820 340" width="100%" style="margin: 8px 0;">
+            <!-- Сол блок: Өз генераторың -->
+            <rect x="10" y="16" width="365" height="308" rx="12" fill="#faf9f6" stroke="#cfc9be" stroke-width="1.5"/>
+            <rect x="10" y="16" width="365" height="44" rx="12" fill="#eae7e0"/>
+            <text x="192" y="44" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#141413">1. Өз серверің (Дәстүрлі әдіс)</text>
+
+            <rect x="132" y="82" width="120" height="74" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+            <path d="M192 94 L178 119 H194 L188 142 L208 113 H192 Z" fill="#c2410c"/>
+            <text x="192" y="184" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#141413">Жеке дизель-генератор</text>
+            <text x="42" y="218" font-family="IBM Plex Sans" font-size="16" fill="#4a4944">✕ Алдын ала үлкен ақшаға сатып алу</text>
+            <text x="42" y="248" font-family="IBM Plex Sans" font-size="16" fill="#4a4944">✕ Жанармай құю, бұзылса жөндеу</text>
+            <text x="42" y="278" font-family="IBM Plex Sans" font-size="16" fill="#4a4944">✕ Жүктеме өссе — қуаты жетпейді</text>
+
+            <!-- Ортаңғы стрелка -->
+            <line x1="386" y1="170" x2="432" y2="170" stroke="#1d4ed8" stroke-width="3"/>
+            <polygon points="430,162 444,170 430,178" fill="#1d4ed8"/>
+
+            <!-- Оң блок: Орталық электр желісі -->
+            <rect x="450" y="16" width="360" height="308" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="450" y="16" width="360" height="44" rx="12" fill="#1d4ed8"/>
+            <text x="630" y="44" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#ffffff">2. Бұлттық қызмет (Cloud)</text>
+
+            <rect x="570" y="82" width="120" height="74" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="612" cy="119" r="7" fill="#1d4ed8"/>
+            <circle cx="648" cy="119" r="7" fill="#1d4ed8"/>
+            <path d="M630 82 V66 M610 66 H650" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="630" y="184" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#141413">Орталық электр желісі</text>
+            <text x="480" y="218" font-family="IBM Plex Sans" font-size="16" fill="#141413">✓ Тек розеткаға қосылып қолданасыз</text>
+            <text x="480" y="248" font-family="IBM Plex Sans" font-size="16" fill="#141413">✓ Қанша жақсаңыз, сонша төлейсіз</text>
+            <text x="480" y="278" font-family="IBM Plex Sans" font-size="16" fill="#141413">✓ Жөндеу мен күтім станция мойнында</text>
+          </svg>
+
+          <div class="callout-box">
+            <strong>Қысқаша түйін:</strong> Бұлт — сервер сатып алмай, компьютерлік қуатты су мен жарық сияқты пайдалану.
+          </div>
+        </div>
+
+        <!-- Оң жақ: 4 басты артықшылық -->
+        <div style="display: grid; grid-template-rows: repeat(4, 1fr); gap: 16px;">
+          <div class="panel anim-up" style="animation-delay: 180ms; padding: 18px 24px; display: flex; gap: 18px; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--accent);">01</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Pay-as-you-go (Тек қолданғаның үшін төлеу)</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 3px;">Такси есептегіші сияқты: сервер өшірулі тұрса, ақша жүрмейді.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 240ms; padding: 18px 24px; display: flex; gap: 18px; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--paas);">02</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Автоматты кеңею (Auto-Scaling)</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 3px;">Мысалы, Kaspi Жұма кезінде сайтқа мыңдаған адам кірсе, бұлт қуатты өзі қосады.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 300ms; padding: 18px 24px; display: flex; gap: 18px; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--saas);">03</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Жылдам іске қосу (Time-to-Market)</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 3px;">Физикалық серверді 2 ай күтудің орнына, бұлтта 2 минутта дайын болады.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 360ms; padding: 18px 24px; display: flex; gap: 18px; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--aws);">04</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Жаһандық қолжетімділік және сақтық көшірме</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 3px;">Ақпарат әлемнің бірнеше қаласында қатар сақталады — дерек жоғалмайды.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>БҰЛТТЫҚ ТЕХНОЛОГИЯЛАР НЕГІЗІ</span>
+        <span>02 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 03: БҰЛТТЫ ОРНАЛАСТЫРУ ТҮРЛЕРІ (PUBLIC, PRIVATE, HYBRID, MULTI-CLOUD)
+         ======================================================================== -->
+    <section class="slide" data-idx="2" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">02</span><span>ОРНАЛАСТЫРУ МОДЕЛЬДЕРІ</span></div>
+        <span>DEPLOYMENT MODELS</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Бұлттың 4 орналастыру түрі: Көлік аналогиясы</h2>
+        <p class="slide-lead">
+          Бұлт барлық компанияда бірдей орнатылмайды — қауіпсіздік пен бюджетке қарай төрт түрлі үлгі таңдалады.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; flex: 1;">
+        <!-- 1. Public Cloud -->
+        <div class="panel anim-up" style="animation-delay: 100ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--accent);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--accent-soft); color: var(--accent);">PUBLIC CLOUD</span>
+              <svg width="44" height="44" viewBox="0 0 48 48">
+                <rect x="6" y="14" width="36" height="20" rx="5" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2.2"/>
+                <circle cx="15" cy="36" r="4" fill="#1d4ed8"/>
+                <circle cx="33" cy="36" r="4" fill="#1d4ed8"/>
+                <line x1="12" y1="22" x2="36" y2="22" stroke="#1d4ed8" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 24px; font-weight: 700; margin-top: 14px;">Жария бұлт</h3>
+            <div style="font-family: var(--font-mono); font-size: 15px; color: var(--accent); margin-top: 4px;">Аналогия: Қоғамдық автобус</div>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 14px; line-height: 1.55;">
+              Бір үлкен дата-орталықтың ресурстарын мыңдаған компания ортақ пайдаланады (әркімнің дерегі оқшауланған). Ең арзан әрі ең кең тараған түр.
+            </p>
+          </div>
+          <div class="panel-tint" style="padding: 14px 16px; font-size: 16px;">
+            <strong>Мысал:</strong> AWS, Azure, Google Cloud-тың стандартты тарифтері.
+          </div>
+        </div>
+
+        <!-- 2. Private Cloud -->
+        <div class="panel anim-up" style="animation-delay: 180ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--ink-100);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--bg-tint-strong); color: var(--ink-100);">PRIVATE CLOUD</span>
+              <svg width="44" height="44" viewBox="0 0 48 48">
+                <path d="M10 28 L15 17 H33 L38 28 V34 H10 Z" fill="#eae7e0" stroke="#141413" stroke-width="2.2"/>
+                <circle cx="16" cy="35" r="4" fill="#141413"/>
+                <circle cx="32" cy="35" r="4" fill="#141413"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 24px; font-weight: 700; margin-top: 14px;">Жеке бұлт</h3>
+            <div style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-70); margin-top: 4px;">Аналогия: Жеке автокөлік</div>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 14px; line-height: 1.55;">
+              Серверлер тек бір ғана мекемеге тиесілі болады. Қауіпсіздігі өте жоғары, бірақ сатып алу мен күтіп ұстау құны қымбат.
+            </p>
+          </div>
+          <div class="panel-tint" style="padding: 14px 16px; font-size: 16px;">
+            <strong>Мысал:</strong> Ұлттық банк, мемлекеттік құпия органдар, қорғаныс жүйелері.
+          </div>
+        </div>
+
+        <!-- 3. Hybrid Cloud -->
+        <div class="panel anim-up" style="animation-delay: 260ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--paas);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--paas-bg); color: var(--paas);">HYBRID CLOUD</span>
+              <svg width="44" height="44" viewBox="0 0 48 48">
+                <circle cx="17" cy="24" r="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.2"/>
+                <circle cx="31" cy="24" r="10" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 24px; font-weight: 700; margin-top: 14px;">Гибридті бұлт</h3>
+            <div style="font-family: var(--font-mono); font-size: 15px; color: var(--paas); margin-top: 4px;">Аналогия: Жеке көлік + Такси</div>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 14px; line-height: 1.55;">
+              Құпия база өз ғимаратында (жеке бұлтта) қалады, ал сайт пен көп трафик келетін бөлігі жария бұлтта істейді.
+            </p>
+          </div>
+          <div class="panel-tint" style="padding: 14px 16px; font-size: 16px;">
+            <strong>Мысал:</strong> Ірі коммерциялық банктер (Azure Arc, AWS Outposts).
+          </div>
+        </div>
+
+        <!-- 4. Multi-Cloud -->
+        <div class="panel anim-up" style="animation-delay: 340ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--saas);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--saas-bg); color: var(--saas);">MULTI-CLOUD</span>
+              <svg width="44" height="44" viewBox="0 0 48 48">
+                <circle cx="24" cy="13" r="6" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+                <circle cx="13" cy="33" r="6" fill="#f0f9ff" stroke="#0369a1" stroke-width="2"/>
+                <circle cx="35" cy="33" r="6" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+                <line x1="20" y1="18" x2="16" y2="28" stroke="#76746e" stroke-width="1.8"/>
+                <line x1="28" y1="18" x2="32" y2="28" stroke="#76746e" stroke-width="1.8"/>
+                <line x1="19" y1="33" x2="29" y2="33" stroke="#76746e" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <h3 style="font-size: 24px; font-weight: 700; margin-top: 14px;">Көпбұлттылық</h3>
+            <div style="font-family: var(--font-mono); font-size: 15px; color: var(--saas); margin-top: 4px;">Аналогия: Бірнеше жеткізуші</div>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 14px; line-height: 1.55;">
+              Бір провайдерге тәуелді болмау үшін әр бұлттың ең мықты қызметін біріктіру: мысалы, хостинг — AWS-те, ал AI — Google Cloud-та.
+            </p>
+          </div>
+          <div class="panel-tint" style="padding: 14px 16px; font-size: 16px;">
+            <strong>Мысал:</strong> Халықаралық ІТ-компаниялар мен ірі маркетплейстер.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ОРНАЛАСТЫРУ МОДЕЛЬДЕРІ · PUBLIC / PRIVATE / HYBRID / MULTI</span>
+        <span>03 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 04: IAAS, PAAS, SAAS — «ТҰРҒЫН ҮЙ» АНАЛОГИЯСЫ
+         ======================================================================== -->
+    <section class="slide" data-idx="3" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">03</span><span>ҚЫЗМЕТ МОДЕЛЬДЕРІНЕ КІРІСПЕ</span></div>
+        <span>IAAS · PAAS · SAAS</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">IaaS, PaaS және SaaS: Қарапайым «Тұрғын үй» мысалы</h2>
+        <p class="slide-lead">
+          Үш модельдің айырмашылығын түсінудің ең оңай жолы — <strong>«өзің үй саласың ба, әлде дайын қонақүйге кіресің бе?»</strong> деген мысал.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; flex: 1;">
+        <!-- 1. On-Premises -->
+        <div class="panel-tint anim-up" style="animation-delay: 100ms; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--ink-50);">00 · ON-PREMISES</div>
+            <svg viewBox="0 0 240 120" width="100%" style="margin: 16px 0;">
+              <rect x="20" y="10" width="200" height="100" rx="10" fill="#ffffff" stroke="#cfc9be" stroke-width="1.5"/>
+              <path d="M85 60 L120 30 L155 60 V92 H85 Z" fill="#eae7e0" stroke="#141413" stroke-width="2.5"/>
+              <rect x="110" y="68" width="20" height="24" fill="#141413"/>
+            </svg>
+            <h3 style="font-size: 24px; font-weight: 700;">Жеке үй салу</h3>
+            <p style="font-size: 17px; color: var(--ink-70); margin-top: 10px; line-height: 1.55;">
+              Жер аласыз, кірпіш қалайсыз, су-жарық тартасыз, жөндеу жасайсыз. Толық бақылау бар, бірақ уақыт пен ақша көп кетеді.
+            </p>
+          </div>
+          <div style="border-top: 1px solid var(--line-strong); padding-top: 12px; font-size: 16px;">
+            <div><strong>Сіз басқарасыз:</strong> 100% бәрін</div>
+            <div style="color: var(--ink-50); margin-top: 2px;">Провайдер: 0%</div>
+          </div>
+        </div>
+
+        <!-- 2. IaaS -->
+        <div class="panel anim-up" style="animation-delay: 180ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--iaas);">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--iaas);">01 · IAAS (ИНФРАҚҰРЫЛЫМ)</div>
+            <svg viewBox="0 0 240 120" width="100%" style="margin: 16px 0;">
+              <rect x="20" y="10" width="200" height="100" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+              <rect x="85" y="26" width="70" height="68" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+              <rect x="98" y="40" width="16" height="16" fill="#bfdbfe"/>
+              <rect x="126" y="40" width="16" height="16" fill="#bfdbfe"/>
+              <rect x="98" y="64" width="16" height="16" fill="#bfdbfe"/>
+              <rect x="126" y="64" width="16" height="16" fill="#bfdbfe"/>
+            </svg>
+            <h3 style="font-size: 24px; font-weight: 700; color: var(--iaas);">Бос пәтер жалдау</h3>
+            <p style="font-size: 17px; color: var(--ink-70); margin-top: 10px; line-height: 1.55;">
+              Қабырғасы мен жарығы дайын пәтер (виртуалды сервер). Ішіне қандай ОЖ (Linux/Windows) және бағдарлама орнатуды өзіңіз шешесіз.
+            </p>
+          </div>
+          <div style="border-top: 1px solid var(--line-subtle); padding-top: 12px; font-size: 16px;">
+            <div><strong style="color: var(--iaas);">Сіз:</strong> ОЖ, Бағдарлама, Дерек</div>
+            <div style="color: var(--ink-50); margin-top: 2px;">Провайдер: Сервер, Диск, Желі</div>
+          </div>
+        </div>
+
+        <!-- 3. PaaS -->
+        <div class="panel anim-up" style="animation-delay: 260ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--paas);">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--paas);">02 · PAAS (ПЛАТФОРМА)</div>
+            <svg viewBox="0 0 240 120" width="100%" style="margin: 16px 0;">
+              <rect x="20" y="10" width="200" height="100" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+              <rect x="75" y="30" width="90" height="60" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="2.5"/>
+              <path d="M106 50 L94 60 L106 70 M134 50 L146 60 L134 70" stroke="#6d28d9" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <line x1="124" y1="47" x2="116" y2="73" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <h3 style="font-size: 24px; font-weight: 700; color: var(--paas);">Жиһазы бар пәтер</h3>
+            <p style="font-size: 17px; color: var(--ink-70); margin-top: 10px; line-height: 1.55;">
+              Барлық техника мен орта дайын. Сіз тек өз кодыңызды (жеке заттарыңызды) жүктеп, бірден іске қоса бересіз.
+            </p>
+          </div>
+          <div style="border-top: 1px solid var(--line-subtle); padding-top: 12px; font-size: 16px;">
+            <div><strong style="color: var(--paas);">Сіз:</strong> Тек Код пен Деректер</div>
+            <div style="color: var(--ink-50); margin-top: 2px;">Провайдер: ОЖ, Орта, Сервер</div>
+          </div>
+        </div>
+
+        <!-- 4. SaaS -->
+        <div class="panel anim-up" style="animation-delay: 340ms; display: flex; flex-direction: column; justify-content: space-between; border-top: 5px solid var(--saas);">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--saas);">03 · SAAS (ДАЙЫН БҚ)</div>
+            <svg viewBox="0 0 240 120" width="100%" style="margin: 16px 0;">
+              <rect x="20" y="10" width="200" height="100" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+              <rect x="75" y="28" width="90" height="64" rx="8" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+              <line x1="75" y1="44" x2="165" y2="44" stroke="#047857" stroke-width="2"/>
+              <circle cx="88" cy="36" r="2.5" fill="#047857"/>
+              <circle cx="98" cy="36" r="2.5" fill="#047857"/>
+              <path d="M108 66 L117 75 L134 57" stroke="#047857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <h3 style="font-size: 24px; font-weight: 700; color: var(--saas);">Қонақүй нөмірі</h3>
+            <p style="font-size: 17px; color: var(--ink-70); margin-top: 10px; line-height: 1.55;">
+              Ештеңе орнатып, баптап отырмайсыз. Браузерді ашып, дайын сервисті (мысалы, Gmail, Zoom) ақылы немесе тегін қолданасыз.
+            </p>
+          </div>
+          <div style="border-top: 1px solid var(--line-subtle); padding-top: 12px; font-size: 16px;">
+            <div><strong style="color: var(--saas);">Сіз:</strong> Тек қолданушысыз</div>
+            <div style="color: var(--ink-50); margin-top: 2px;">Провайдер: 100% жүйені қолдау</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ҚЫЗМЕТ МОДЕЛЬДЕРІ · АНАЛОГИЯ</span>
+        <span>04 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 05: ЖАУАПКЕРШІЛІКТІ БӨЛУ МАТРИЦАСЫ (SHARED RESPONSIBILITY)
+         ======================================================================== -->
+    <section class="slide" data-idx="4" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">04</span><span>БАСҚАРУ ДЕҢГЕЙЛЕРІ</span></div>
+        <span>SHARED RESPONSIBILITY MODEL</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Жауапкершілікті бөлу матрицасы: Кім нені басқарады?</h2>
+        <p class="slide-lead">
+          Бұлттың әр қабатында техникалық баптау мен қауіпсіздік жауапкершілігі клиент пен провайдер арасында нақты бөлінеді.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: 9 деңгейлі матрица -->
+        <div class="panel anim-up" style="animation-delay: 120ms; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 16px; font-weight: 700; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink-100);">
+            <div>ЖҮЙЕ ҚАБАТЫ</div>
+            <div style="text-align: center;">ON-PREM</div>
+            <div style="text-align: center; color: var(--iaas);">IAAS</div>
+            <div style="text-align: center; color: var(--paas);">PAAS</div>
+            <div style="text-align: center; color: var(--saas);">SAAS</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">1. Деректер мен құқықтар</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">2. Қосымша коды (App)</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">3. Орындау ортасы (Runtime)</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">4. Аралық БҚ (Middleware)</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">5. Операциялық жүйе (OS)</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">6. Виртуализация</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">7. Физикалық серверлер</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">8. Дерек сақтау және Желі</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 240px repeat(4, 1fr); gap: 10px; align-items: center;">
+              <div style="font-size: 17px; font-weight: 600;">9. Дата-орталық (Ғимарат)</div>
+              <div class="m-cell m-user">Клиент</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+              <div class="m-cell m-prov">Провайдер</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Оң жақ: Түсіндірме және Баланс -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink-50);">ТҮСТЕР БЕЛГІСІ</div>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="width: 24px; height: 24px; border-radius: 5px; background: #1d4ed8; flex-shrink: 0;"></span>
+                <span style="font-size: 18px;"><strong>Клиент</strong> — баптайды және жаңартады</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="width: 24px; height: 24px; border-radius: 5px; background: #eae7e0; border: 1px solid #cfc9be; flex-shrink: 0;"></span>
+                <span style="font-size: 18px;"><strong>Провайдер</strong> — толық қолдайды</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--accent);">БАСТЫ ЗАҢДЫЛЫҚ</div>
+              <h3 style="font-size: 24px; font-weight: 700; margin-top: 10px; line-height: 1.3;">Икемділік пен Қарапайымдылық арасындағы баланс</h3>
+              <p style="font-size: 18px; color: var(--ink-70); margin-top: 14px; line-height: 1.55;">
+                • Солдан оңға қарай (IaaS → SaaS) техникалық жұмыс <strong>азаяды</strong>, іске қосу <strong>жылдамдайды</strong>.<br><br>
+                • Оңнан солға қарай (SaaS → IaaS) жүйені өзіңе сай баптау мүмкіндігі <strong>артады</strong>.
+              </p>
+            </div>
+            <div class="callout-box" style="font-size: 17px;">
+              <strong>Маңызды:</strong> Тіпті SaaS-та да құпия сөз бен деректер қауіпсіздігіне клиент өзі жауапты!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ЖАУАПКЕРШІЛІК МАТРИЦАСЫ · 9 ҚАБАТ</span>
+        <span>05 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 06: IAAS — ТЕРЕҢ ШОЛУ ЖӘНЕ СХЕМА
+         ======================================================================== -->
+    <section class="slide" data-idx="5" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">05</span><span>IAAS — INFRASTRUCTURE AS A SERVICE</span></div>
+        <span>ИНФРАҚҰРЫЛЫМ ҚЫЗМЕТ РЕТІНДЕ</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">IaaS: Интернет арқылы виртуалды серверлер жалдау</h2>
+        <p class="slide-lead">
+          IaaS пайдаланушыға «таза темірдің» виртуалды көшірмесін береді: процессор, жедел жады, қатты диск және желілік арна.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Архитектура иллюстрациясы (SVG) -->
+        <div class="panel anim-up" style="animation-delay: 120ms; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--iaas);">IAAS ҚАЛАЙ ЖҰМЫС ІСТЕЙДІ?</div>
+
+          <svg viewBox="0 0 720 350" width="100%">
+            <!-- Провайдер қабаты -->
+            <rect x="20" y="210" width="680" height="120" rx="12" fill="#f3f1ec" stroke="#cfc9be" stroke-width="1.5"/>
+            <text x="44" y="242" font-family="IBM Plex Mono" font-weight="600" font-size="15" fill="#76746e">ПРОВАЙДЕР ИНФРАҚҰРЫЛЫМЫ (AWS / AZURE / GCP)</text>
+            <rect x="44" y="260" width="190" height="50" rx="8" fill="#ffffff" stroke="#a8a59e" stroke-width="1.5"/>
+            <text x="139" y="291" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">Серверлер (CPU/GPU)</text>
+            <rect x="265" y="260" width="190" height="50" rx="8" fill="#ffffff" stroke="#a8a59e" stroke-width="1.5"/>
+            <text x="360" y="291" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">SSD / Диск қоймасы</text>
+            <rect x="486" y="260" width="190" height="50" rx="8" fill="#ffffff" stroke="#a8a59e" stroke-width="1.5"/>
+            <text x="581" y="291" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">Виртуалды желі (VPC)</text>
+
+            <!-- Гипервизор жолағы -->
+            <rect x="20" y="154" width="680" height="40" rx="8" fill="#141413"/>
+            <text x="360" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="15" fill="#ffffff">ВИРТУАЛИЗАЦИЯ ҚАБАТЫ (HYPERVISOR)</text>
+
+            <!-- Клиент машиналары -->
+            <rect x="20" y="18" width="210" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="125" y="48" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="15" fill="#1d4ed8">VM #1 (Ubuntu Linux)</text>
+            <rect x="40" y="64" width="170" height="54" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+            <text x="125" y="97" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">Веб-сайт сервері</text>
+
+            <rect x="255" y="18" width="210" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="360" y="48" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="15" fill="#1d4ed8">VM #2 (Windows Server)</text>
+            <rect x="275" y="64" width="170" height="54" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+            <text x="360" y="97" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">1C Бухгалтерия</text>
+
+            <rect x="490" y="18" width="210" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="595" y="48" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="15" fill="#1d4ed8">VM #3 (Debian + GPU)</text>
+            <rect x="510" y="64" width="170" height="54" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+            <text x="595" y="97" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">AI моделі есептеу</text>
+          </svg>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <span class="tag" style="background: var(--aws-bg); color: var(--aws); border: 1px solid var(--aws-border);">Amazon EC2</span>
+            <span class="tag" style="background: var(--azure-bg); color: var(--azure); border: 1px solid var(--azure-border);">Azure Virtual Machines</span>
+            <span class="tag" style="background: var(--gcp-bg); color: var(--gcp); border: 1px solid var(--gcp-border);">Google Compute Engine</span>
+          </div>
+        </div>
+
+        <!-- Оң жақ: Ерекшеліктері, плюстер мен минустар -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms; flex: 1;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">+ НЕГІЗГІ АРТЫҚШЫЛЫҚТАРЫ</div>
+            <ul style="list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Толық бақылау:</strong> Операциялық жүйені, порттарды және файлдарды өз қалауыңызша баптайсыз.</li>
+              <li><strong style="color: var(--ink-100);">• Ескі жүйелерді көшіру:</strong> Кеңседегі дайын бағдарламаны (мысалы, 1С) өзгертпей бұлтқа көшіруге өте ыңғайлы.</li>
+              <li><strong style="color: var(--ink-100);">• Қуатты жылдам өзгерту:</strong> 4 ГБ жады жетпесе, 2 батырмамен 64 ГБ-қа дейін көтеруге болады.</li>
+            </ul>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms; background: #fffbf7; border-color: var(--aws-border);">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">− ШЕКТЕУЛЕРІ МЕН ТАЛАПТАРЫ</div>
+            <ul style="list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Маман қажет:</strong> Жүйелік әкімші (SysAdmin / DevOps) болмаса, серверді дұрыс қорғау қиын.</li>
+              <li><strong style="color: var(--ink-100);">• Қолмен жаңарту:</strong> ОЖ қауіпсіздік жаңартуларын клиент өзі қадағалауы тиіс.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>IAAS · ИНФРАҚҰРЫЛЫМ ҚЫЗМЕТ РЕТІНДЕ</span>
+        <span>06 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 07: PAAS — ТЕРЕҢ ШОЛУ ЖӘНЕ ӘЗІРЛЕУ ЦИКЛІ
+         ======================================================================== -->
+    <section class="slide" data-idx="6" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">06</span><span>PAAS — PLATFORM AS A SERVICE</span></div>
+        <span>ПЛАТФОРМА ҚЫЗМЕТ РЕТІНДЕ</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">PaaS: Бағдарламашыларға арналған дайын платформа</h2>
+        <p class="slide-lead">
+          PaaS сервер баптау жұмысын толық автоматтандырады — бағдарламашы тек бизнес-логика мен код жазуға назар аударады.
+        </p>
+      </div>
+
+      <!-- Жоғарғы блок: Кодтан пайдаланушыға дейінгі SVG конвейер -->
+      <div class="panel anim-up" style="animation-delay: 100ms; padding: 26px 32px; margin-bottom: 24px;">
+        <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--paas); margin-bottom: 14px;">PAAS ЖҰМЫС ПРОЦЕСІ (ҚАРАПАЙЫМ СХЕМА)</div>
+        <svg viewBox="0 0 1620 130" width="100%">
+          <!-- 1 -->
+          <rect x="0" y="16" width="320" height="96" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+          <text x="160" y="54" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="22" fill="#6d28d9">1. Код жазу</text>
+          <text x="160" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" fill="#4a4944">Python / Node.js / Java</text>
+
+          <line x1="334" y1="64" x2="404" y2="64" stroke="#6d28d9" stroke-width="3"/>
+          <polygon points="402,55 418,64 402,73" fill="#6d28d9"/>
+
+          <!-- 2 -->
+          <rect x="430" y="16" width="330" height="96" rx="10" fill="#ffffff" stroke="#141413" stroke-width="2"/>
+          <text x="595" y="54" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="22" fill="#141413">2. Жүктеу (git push)</text>
+          <text x="595" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" fill="#4a4944">Бір командамен жіберу</text>
+
+          <line x1="774" y1="64" x2="844" y2="64" stroke="#6d28d9" stroke-width="3"/>
+          <polygon points="842,55 858,64 842,73" fill="#6d28d9"/>
+
+          <!-- 3 -->
+          <rect x="870" y="16" width="350" height="96" rx="10" fill="#f3f1ec" stroke="#cfc9be" stroke-width="2"/>
+          <text x="1045" y="54" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="22" fill="#141413">3. PaaS Автоматикасы</text>
+          <text x="1045" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" fill="#4a4944">HTTPS · Масштабтау · База</text>
+
+          <line x1="1234" y1="64" x2="1304" y2="64" stroke="#047857" stroke-width="3"/>
+          <polygon points="1302,55 1318,64 1302,73" fill="#047857"/>
+
+          <!-- 4 -->
+          <rect x="1330" y="16" width="290" height="96" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+          <text x="1475" y="54" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="22" fill="#047857">4. Дайын өнім!</text>
+          <text x="1475" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="18" fill="#4a4944">24/7 онлайн жұмыс</text>
+        </svg>
+      </div>
+
+      <!-- Төменгі 3 баған -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; flex: 1;">
+        <div class="panel anim-up" style="animation-delay: 180ms;">
+          <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--paas);">ҚАРАПАЙЫМ МЫСАЛ</div>
+          <h3 style="font-size: 23px; font-weight: 700; margin-top: 10px;">Студент стартап-сайт жасады</h3>
+          <p style="font-size: 18px; color: var(--ink-70); margin-top: 12px; line-height: 1.55;">
+            Ол Linux командаларын білмеуі мүмкін. Бірақ <strong>Google App Engine</strong> немесе <strong>Vercel</strong>-ге өз кодын жүктесе, платформа 1 минутта сайтты бүкіл әлемге ашып береді.
+          </p>
+        </div>
+
+        <div class="panel anim-up" style="animation-delay: 260ms;">
+          <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">АРТЫҚШЫЛЫҚТАРЫ</div>
+          <ul style="list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; color: var(--ink-70); line-height: 1.5;">
+            <li>• Өнімді нарыққа <strong>3–5 есе тез</strong> шығару;</li>
+            <li>• DevOps мамандарына кететін шығынды азайту;</li>
+            <li>• Дайын дерекқорлар, кэш және логинг құралдары.</li>
+          </ul>
+        </div>
+
+        <div class="panel anim-up" style="animation-delay: 340ms; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">НАЗАР АУДАРАТЫН ЖАЙТ</div>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 12px; line-height: 1.55;">
+              <strong>Vendor Lock-in (Тәуелділік):</strong> Бір платформаның арнайы құралдарына үйреніп алсаңыз, кейін басқа бұлтқа көшу қиынырақ болады.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            <span class="tag" style="background: var(--aws-bg); color: var(--aws);">Elastic Beanstalk</span>
+            <span class="tag" style="background: var(--azure-bg); color: var(--azure);">Azure App Service</span>
+            <span class="tag" style="background: var(--gcp-bg); color: var(--gcp);">App Engine / Cloud Run</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>PAAS · ПЛАТФОРМА ҚЫЗМЕТ РЕТІНДЕ</span>
+        <span>07 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 08: SAAS — КҮНДЕЛІКТІ ӨМІРДЕГІ БҰЛТ
+         ======================================================================== -->
+    <section class="slide" data-idx="7" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">07</span><span>SAAS — SOFTWARE AS A SERVICE</span></div>
+        <span>БАҒДАРЛАМАЛЫҚ ҚАМТАМАСЫЗ ЕТУ ҚЫЗМЕТ РЕТІНДЕ</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">SaaS: Біз күн сайын қолданатын дайын бұлттық сервистер</h2>
+        <p class="slide-lead">
+          SaaS — ең көп тараған модель. Компьютерге ауыр бағдарлама орнатпай, браузер немесе телефон арқылы жазылыммен (subscription) қолдану.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Санаттар бойынша нақты мысалдар -->
+        <div class="panel anim-up" style="animation-delay: 120ms; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">КҮНДЕЛІКТІ ӨМІРДЕГІ SAAS МЫСАЛДАРЫ</div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0;">
+            <div class="panel-tint" style="padding: 18px;">
+              <div style="font-family: var(--font-mono); font-size: 14px; color: var(--ink-50);">КЕҢСЕ ЖӘНЕ ҚҰЖАТТАР</div>
+              <div style="font-size: 21px; font-weight: 700; margin-top: 6px;">Google Docs · Microsoft 365</div>
+              <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Бір құжатта 10 адам қатар жұмыс істей алады.</div>
+            </div>
+
+            <div class="panel-tint" style="padding: 18px;">
+              <div style="font-family: var(--font-mono); font-size: 14px; color: var(--ink-50);">БАЙЛАНЫС ЖӘНЕ ЖИНАЛЫС</div>
+              <div style="font-size: 21px; font-weight: 700; margin-top: 6px;">Zoom · Slack · MS Teams</div>
+              <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Қашықтан оқу мен кеңсе жұмысының негізі.</div>
+            </div>
+
+            <div class="panel-tint" style="padding: 18px;">
+              <div style="font-family: var(--font-mono); font-size: 14px; color: var(--ink-50);">ДИЗАЙН ЖӘНЕ БАСҚАРУ</div>
+              <div style="font-size: 21px; font-weight: 700; margin-top: 6px;">Figma · Canva · Notion</div>
+              <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Қуатты видеокартасыз браузерде дизайн жасау.</div>
+            </div>
+
+            <div class="panel-tint" style="padding: 18px;">
+              <div style="font-family: var(--font-mono); font-size: 14px; color: var(--ink-50);">БИЗНЕС ЖӘНЕ САТУ (CRM)</div>
+              <div style="font-size: 21px; font-weight: 700; margin-top: 6px;">Salesforce · Bitrix24 · AmoCRM</div>
+              <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Клиенттер базасы мен сатылымды бақылау.</div>
+            </div>
+          </div>
+
+          <div class="callout-box" style="border-left-color: var(--saas); background: var(--saas-bg);">
+            <strong>Қызықты дерек:</strong> Әр адам Gmail немесе Google Drive ашқан сайын SaaS бұлттық қызметін пайдаланады.
+          </div>
+        </div>
+
+        <!-- Оң жақ: SVG архитектура + Артықшылықтар мен тәуекелдер -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms; padding: 22px 26px;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink-50); margin-bottom: 10px;">MULTI-TENANT (ОРТАҚ ҚОЛЖЕТІМДІЛІК)</div>
+            <svg viewBox="0 0 640 160" width="100%">
+              <rect x="10" y="20" width="130" height="48" rx="8" fill="#f3f1ec" stroke="#141413" stroke-width="1.5"/>
+              <text x="75" y="50" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">Ноутбук</text>
+              <rect x="10" y="92" width="130" height="48" rx="8" fill="#f3f1ec" stroke="#141413" stroke-width="1.5"/>
+              <text x="75" y="122" text-anchor="middle" font-family="IBM Plex Sans" font-weight="600" font-size="16" fill="#141413">Смартфон</text>
+
+              <line x1="145" y1="44" x2="230" y2="75" stroke="#047857" stroke-width="2.2" stroke-dasharray="5 4"/>
+              <line x1="145" y1="116" x2="230" y2="85" stroke="#047857" stroke-width="2.2" stroke-dasharray="5 4"/>
+
+              <rect x="236" y="34" width="150" height="92" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+              <text x="311" y="74" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#047857">Интернет</text>
+              <text x="311" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#4a4944">HTTPS / API</text>
+
+              <line x1="392" y1="80" x2="450" y2="80" stroke="#047857" stroke-width="2.5"/>
+              <polygon points="448,73 460,80 448,87" fill="#047857"/>
+
+              <rect x="464" y="18" width="166" height="124" rx="12" fill="#141413"/>
+              <text x="547" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="16" fill="#a7f3d0">SAAS БҰЛТЫ</text>
+              <text x="547" y="86" text-anchor="middle" font-family="IBM Plex Sans" font-size="15" fill="#ffffff">Авто-жаңарту</text>
+              <text x="547" y="112" text-anchor="middle" font-family="IBM Plex Sans" font-size="15" fill="#ffffff">Дерек синхроны</text>
+            </svg>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">+ АРТЫҚШЫЛЫҒЫ</div>
+              <ul style="list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; color: var(--ink-70); line-height: 1.45;">
+                <li>• Бірден іске қосылады;</li>
+                <li>• Әлсіз компьютерде де істейді;</li>
+                <li>• Ай сайынғы шағын төлем.</li>
+              </ul>
+            </div>
+            <div style="border-left: 1px solid var(--line-subtle); padding-left: 20px;">
+              <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">− ТӘУЕКЕЛДЕРІ</div>
+              <ul style="list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; color: var(--ink-70); line-height: 1.45;">
+                <li>• Интернетсіз жұмыс істемейді;</li>
+                <li>• Қосымшаны өзгерту шектеулі;</li>
+                <li>• Ұзақ мерзімде жазылым қымбаттауы мүмкін.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>SAAS · ДАЙЫН БАҒДАРЛАМАЛЫҚ ӨНІМДЕР</span>
+        <span>08 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 09: ӘЛЕМДІК НАРЫҚ — «ҮЛКЕН ҮШТІК» (AWS, AZURE, GCP)
+         ======================================================================== -->
+    <section class="slide" data-idx="8" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">08</span><span>ӘЛЕМДІК БҰЛТ НАРЫҒЫ</span></div>
+        <span>THE BIG THREE PROVIDERS</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">«Үлкен үштік»: AWS, Microsoft Azure және Google Cloud</h2>
+        <p class="slide-lead">
+          Жаһандық бұлт инфрақұрылымының 67%-дан астамы осы үш технологиялық алпауыттың қолында шоғырланған.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Нарық үлесінің SVG Donut диаграммасы -->
+        <div class="panel anim-up" style="animation-delay: 120ms; display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
+          <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 16px; font-weight: 700;">НАРЫҚ ҮЛЕСІ (MARKET SHARE)</span>
+            <span style="font-family: var(--font-mono); font-size: 14px; color: var(--ink-50);">Synergy Research деректері</span>
+          </div>
+
+          <svg viewBox="0 0 420 290" width="92%">
+            <!-- Donut chart: circumference = 2 * pi * 90 = 565.48 -->
+            <!-- AWS 31% = 175.3 | Azure 25% = 141.4 | GCP 12% = 67.8 | Others 32% = 180.9 -->
+            <g transform="translate(150, 145) rotate(-90)">
+              <circle r="90" cx="0" cy="0" fill="none" stroke="#f59e0b" stroke-width="44" stroke-dasharray="175.3 565.5" stroke-dashoffset="0"/>
+              <circle r="90" cx="0" cy="0" fill="none" stroke="#0284c7" stroke-width="44" stroke-dasharray="141.4 565.5" stroke-dashoffset="-175.3"/>
+              <circle r="90" cx="0" cy="0" fill="none" stroke="#10b981" stroke-width="44" stroke-dasharray="67.8 565.5" stroke-dashoffset="-316.7"/>
+              <circle r="90" cx="0" cy="0" fill="none" stroke="#dcd8ce" stroke-width="44" stroke-dasharray="181.0 565.5" stroke-dashoffset="-384.5"/>
+            </g>
+            <text x="150" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-weight="700" font-size="34" fill="#141413">68%</text>
+            <text x="150" y="164" text-anchor="middle" font-family="IBM Plex Sans" font-size="14" fill="#76746e">Үш алпауыт үлесі</text>
+
+            <!-- Легенда -->
+            <rect x="285" y="55" width="16" height="16" rx="4" fill="#f59e0b"/>
+            <text x="310" y="69" font-family="IBM Plex Sans" font-weight="700" font-size="17" fill="#141413">AWS — 31%</text>
+
+            <rect x="285" y="105" width="16" height="16" rx="4" fill="#0284c7"/>
+            <text x="310" y="119" font-family="IBM Plex Sans" font-weight="700" font-size="17" fill="#141413">Azure — 25%</text>
+
+            <rect x="285" y="155" width="16" height="16" rx="4" fill="#10b981"/>
+            <text x="310" y="169" font-family="IBM Plex Sans" font-weight="700" font-size="17" fill="#141413">GCP — 12%</text>
+
+            <rect x="285" y="205" width="16" height="16" rx="4" fill="#dcd8ce"/>
+            <text x="310" y="219" font-family="IBM Plex Sans" font-size="16" fill="#4a4944">Басқа — 32%</text>
+            <text x="310" y="238" font-family="IBM Plex Sans" font-size="13" fill="#76746e">(Alibaba, Oracle, IBM)</text>
+          </svg>
+
+          <div class="panel-tint" style="width: 100%; padding: 14px 18px; font-size: 17px;">
+            <strong>Өсу қарқыны:</strong> Жасанды интеллект сұранысына байланысты <em>Azure</em> мен <em>Google Cloud</em> жыл сайын 25–30%-дан астам өсім көрсетуде.
+          </div>
+        </div>
+
+        <!-- Оң жақ: 3 провайдердің қысқаша төлқұжаты -->
+        <div style="display: grid; grid-template-rows: repeat(3, 1fr); gap: 18px;">
+          <div class="panel anim-up" style="animation-delay: 180ms; border-left: 6px solid var(--aws-bright); display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <h3 style="font-size: 25px; font-weight: 700; color: var(--aws);">Amazon Web Services</h3>
+                <span class="tag" style="background: var(--aws-bg); color: var(--aws);">2006 ж.</span>
+              </div>
+              <p style="font-size: 18px; color: var(--ink-70); margin-top: 6px;">Нарықтың пионері әрі көшбасшысы. Ең бай сервис каталогы (200+ қызмет).</p>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); flex-shrink: 0;">
+              <div style="font-size: 28px; font-weight: 700; color: var(--aws);">34+</div>
+              <div style="font-size: 14px; color: var(--ink-50);">аймақ</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 260ms; border-left: 6px solid var(--azure-bright); display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <h3 style="font-size: 25px; font-weight: 700; color: var(--azure);">Microsoft Azure</h3>
+                <span class="tag" style="background: var(--azure-bg); color: var(--azure);">2010 ж.</span>
+              </div>
+              <p style="font-size: 18px; color: var(--ink-70); margin-top: 6px;">Корпоративтік сектордағы №1 таңдау. Windows, Office 365 және гибридті бұлт көшбасшысы.</p>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); flex-shrink: 0;">
+              <div style="font-size: 28px; font-weight: 700; color: var(--azure);">60+</div>
+              <div style="font-size: 14px; color: var(--ink-50);">аймақ</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 340ms; border-left: 6px solid var(--gcp-bright); display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <h3 style="font-size: 25px; font-weight: 700; color: var(--gcp);">Google Cloud Platform</h3>
+                <span class="tag" style="background: var(--gcp-bg); color: var(--gcp);">2008 ж.</span>
+              </div>
+              <p style="font-size: 18px; color: var(--ink-70); margin-top: 6px;">Үлкен деректер (Big Data), Kubernetes контейнерлері және Жасанды интеллект үздігі.</p>
+            </div>
+            <div style="text-align: right; font-family: var(--font-mono); flex-shrink: 0;">
+              <div style="font-size: 28px; font-weight: 700; color: var(--gcp);">40+</div>
+              <div style="font-size: 14px; color: var(--ink-50);">аймақ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ӘЛЕМДІК НАРЫҚ · AWS, AZURE ЖӘНЕ GOOGLE CLOUD</span>
+        <span>09 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 10: AMAZON WEB SERVICES (AWS) — ТОЛЫҚ ПРОФИЛЬ
+         ======================================================================== -->
+    <section class="slide" data-idx="9" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num" style="background: var(--aws);">09</span><span>ПЛАТФОРМА ПРОФИЛІ: AMAZON WEB SERVICES</span></div>
+        <span>AWS · MARKET LEADER</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Amazon Web Services (AWS): Бұлттың «гипермаркеті»</h2>
+        <p class="slide-lead">
+          Amazon өзінің алып интернет-дүкеніне арналған инфрақұрылымды 2006 жылы бүкіл әлемге жалға бере бастады — бүгінде бұл ең жетілген бұлттық экожүйе.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Негізгі сервистер және кейс -->
+        <div class="panel anim-up" style="animation-delay: 120ms; border-top: 5px solid var(--aws-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">ЕҢ ТАНЫМАЛ 4 СЕРВИСІ</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;">
+              <div style="background: var(--aws-bg); border: 1px solid var(--aws-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--aws);">Amazon EC2</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Кез келген қуаттағы виртуалды серверлер (IaaS).</div>
+              </div>
+              <div style="background: var(--aws-bg); border: 1px solid var(--aws-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--aws);">Amazon S3</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Шексіз файл, сурет және видео қоймасы (99.999999999% сенімділік).</div>
+              </div>
+              <div style="background: var(--aws-bg); border: 1px solid var(--aws-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--aws);">AWS Lambda</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Серверсіз (Serverless) кодты тек оқиға болғанда ғана іске қосу.</div>
+              </div>
+              <div style="background: var(--aws-bg); border: 1px solid var(--aws-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--aws);">Amazon RDS / Bedrock</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Дайын дерекқорлар және генеративті AI платформасы.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-box" style="border-left-color: var(--aws-bright); background: var(--aws-bg); margin-top: 18px;">
+            <strong>Өмірлік кейс — Netflix:</strong> Netflix бүкіл әлемдегі 270 млн көрерменге фильмдерді үздіксіз тарату үшін 100% AWS серверлері мен S3 қоймасын қолданады.
+          </div>
+        </div>
+
+        <!-- Оң жақ: Плюстер мен минустар -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms; flex: 1;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">+ AWS-ТІҢ МЫҚТЫ ТҰСТАРЫ</div>
+            <ul style="list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Ең үлкен экожүйе:</strong> 200-ден астам қызмет — стартаптан бастап ғарыш спутниктеріне дейін.</li>
+              <li><strong style="color: var(--ink-100);">• Үлкен мамандар қоғамдастығы:</strong> Кез келген сұраққа интернеттен дайын нұсқаулық пен маман табылады.</li>
+              <li><strong style="color: var(--ink-100);">• Жоғары тұрақтылық:</strong> 18 жылдан астам тәжірибе және дәлелденген сенімділік.</li>
+            </ul>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">− КЕМШІЛІКТЕРІ</div>
+            <ul style="list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Күрделі баға есебі:</strong> Трафик пен сервистерді дұрыс бақыламаса, шот күтпеген жерден өсуі мүмкін.</li>
+              <li><strong style="color: var(--ink-100);">• Үйрену қиындығы:</strong> Интерфейсі мен параметрлері жаңа бастаушылар үшін күрделірек.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ПЛАТФОРМА ПРОФИЛІ · AMAZON WEB SERVICES (AWS)</span>
+        <span>10 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 11: MICROSOFT AZURE — ТОЛЫҚ ПРОФИЛЬ
+         ======================================================================== -->
+    <section class="slide" data-idx="10" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num" style="background: var(--azure);">10</span><span>ПЛАТФОРМА ПРОФИЛІ: MICROSOFT AZURE</span></div>
+        <span>AZURE · ENTERPRISE &amp; HYBRID</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Microsoft Azure: Корпоративтік және гибридті бұлт көшбасшысы</h2>
+        <p class="slide-lead">
+          Fortune 500 тізіміндегі әлемдік ірі компаниялардың 95%-ы Microsoft Azure қызметтерін пайдаланады.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Негізгі сервистер және кейс -->
+        <div class="panel anim-up" style="animation-delay: 120ms; border-top: 5px solid var(--azure-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--azure);">ЕҢ ТАНЫМАЛ 4 СЕРВИСІ</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;">
+              <div style="background: var(--azure-bg); border: 1px solid var(--azure-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--azure);">Azure OpenAI</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">GPT-4 және Copilot модельдерін компания ішінде қауіпсіз қолдану.</div>
+              </div>
+              <div style="background: var(--azure-bg); border: 1px solid var(--azure-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--azure);">Azure Arc</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Кеңседегі өз серверлеріңізді бұлтпен біртұтас басқару (Hybrid).</div>
+              </div>
+              <div style="background: var(--azure-bg); border: 1px solid var(--azure-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--azure);">Microsoft Entra ID</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Қызметкерлердің бірыңғай кіру және қауіпсіздік жүйесі (Active Directory).</div>
+              </div>
+              <div style="background: var(--azure-bg); border: 1px solid var(--azure-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--azure);">Azure App Service</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">.NET, Java, Python сайттарын жылдам іске қосатын PaaS ортасы.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-box" style="border-left-color: var(--azure-bright); background: var(--azure-bg); margin-top: 18px;">
+            <strong>Өмірлік кейс — Walmart &amp; BMW:</strong> Ірі сауда желілері мен зауыттар барлық касса, қойма және Microsoft 365 жүйелерін бірыңғай Azure бұлтына біріктірген.
+          </div>
+        </div>
+
+        <!-- Оң жақ: Плюстер мен минустар -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms; flex: 1;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">+ AZURE-ДІҢ МЫҚТЫ ТҰСТАРЫ</div>
+            <ul style="list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Microsoft өнімдерімен үйлесім:</strong> Windows Server, SQL Server лицензиясы бар компанияларға 40%-ға дейін жеңілдік.</li>
+              <li><strong style="color: var(--ink-100);">• Ең көп дата-орталықтар:</strong> Әлем бойынша 60+ аймақ — мемлекеттік дерек сақтау заңдарына сай.</li>
+              <li><strong style="color: var(--ink-100);">• OpenAI серіктестігі:</strong> Бизнеске арналған дайын корпоративтік ChatGPT құралдары.</li>
+            </ul>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">− КЕМШІЛІКТЕРІ</div>
+            <ul style="list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Басқару панелінің жүктелуі:</strong> Порталдағы сервистер атауы жиі өзгеріп, лицензиялау шарттары күрделі болады.</li>
+              <li><strong style="color: var(--ink-100);">• Техникалық қолдау:</strong> Жоғары деңгейлі қолдау тарифтері бөлек қымбат төленеді.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ПЛАТФОРМА ПРОФИЛІ · MICROSOFT AZURE</span>
+        <span>11 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 12: GOOGLE CLOUD PLATFORM (GCP) — ТОЛЫҚ ПРОФИЛЬ
+         ======================================================================== -->
+    <section class="slide" data-idx="11" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num" style="background: var(--gcp);">11</span><span>ПЛАТФОРМА ПРОФИЛІ: GOOGLE CLOUD PLATFORM</span></div>
+        <span>GCP · DATA, AI &amp; KUBERNETES</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Google Cloud (GCP): Жасанды интеллект пен Big Data үздігі</h2>
+        <p class="slide-lead">
+          Google Search, YouTube және Gmail жұмыс істейтін әлемдегі ең жылдам жеке оптикалық желі мен AI-чиптер (TPU) негізінде құрылған.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: Негізгі сервистер және кейс -->
+        <div class="panel anim-up" style="animation-delay: 120ms; border-top: 5px solid var(--gcp-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--gcp);">ЕҢ ТАНЫМАЛ 4 СЕРВИСІ</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;">
+              <div style="background: var(--gcp-bg); border: 1px solid var(--gcp-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--gcp);">BigQuery</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Терабайттық деректерді санаулы секундта талдайтын аналитика қоймасы.</div>
+              </div>
+              <div style="background: var(--gcp-bg); border: 1px solid var(--gcp-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--gcp);">Vertex AI / Gemini</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Нейрожелілерді оқытуға және Gemini AI қосуға арналған бірыңғай платформа.</div>
+              </div>
+              <div style="background: var(--gcp-bg); border: 1px solid var(--gcp-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--gcp);">GKE (Kubernetes)</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Kubernetes жүйесін Google өзі ойлап тапқан — мұнда ең оңтайлы жұмыс істейді.</div>
+              </div>
+              <div style="background: var(--gcp-bg); border: 1px solid var(--gcp-border); border-radius: 10px; padding: 16px;">
+                <div style="font-family: var(--font-mono); font-weight: 700; font-size: 18px; color: var(--gcp);">Cloud Run / Firebase</div>
+                <div style="font-size: 16px; color: var(--ink-70); margin-top: 4px;">Мобильді қосымшалар мен контейнерлерді секунд ішінде іске қосу.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-box" style="border-left-color: var(--gcp-bright); background: var(--gcp-bg); margin-top: 18px;">
+            <strong>Өмірлік кейс — Spotify:</strong> 600 млн қолданушының музыкалық талғамын талдап, «Discover Weekly» тізімін жасау үшін Spotify Google BigQuery мен AI қолданады.
+          </div>
+        </div>
+
+        <!-- Оң жақ: Плюстер мен минустар -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 200ms; flex: 1;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--saas);">+ GOOGLE CLOUD МЫҚТЫ ТҰСТАРЫ</div>
+            <ul style="list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Ыңғайлы әрі ашық баға:</strong> Секундтық есептеу және автоматты жеңілдіктер (Sustained Use Discounts).</li>
+              <li><strong style="color: var(--ink-100);">• Заманауи таза интерфейс:</strong> Бағдарламашылар үшін ең түсінікті консоль мен құжаттама.</li>
+              <li><strong style="color: var(--ink-100);">• Экологиялық тазалық:</strong> Дата-орталықтар 100% жаңартылатын энергия көздерімен жұмыс істейді.</li>
+            </ul>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 280ms;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">− КЕМШІЛІКТЕРІ</div>
+            <ul style="list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 18px; color: var(--ink-70); line-height: 1.5;">
+              <li><strong style="color: var(--ink-100);">• Сервис саны азырақ:</strong> AWS-пен салыстырғанда тар мамандандырылған корпоративтік сервистері кемірек.</li>
+              <li><strong style="color: var(--ink-100);">• Корпоративтік тәжірибе:</strong> Дәстүрлі ескі зауыттар мен банктерде үлесі Azure-дан төмен.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ПЛАТФОРМА ПРОФИЛІ · GOOGLE CLOUD PLATFORM (GCP)</span>
+        <span>12 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 13: БАЛАМАЛЫ СЕРВИСТЕР КАРТАСЫ ЖӘНЕ БАҒА САЯСАТЫ
+         ======================================================================== -->
+    <section class="slide" data-idx="12" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">12</span><span>КЕШЕНДІ САЛЫСТЫРУ</span></div>
+        <span>SERVICES &amp; PRICING MODELS</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Сервистер сәйкестігі және баға модельдері</h2>
+        <p class="slide-lead">
+          Үш платформадағы баламалы құралдарды білу бір бұлттан екіншісіне оңай өтуге көмектеседі.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 28px; flex: 1;">
+        <!-- Сол жақ: Салыстырмалы кесте -->
+        <div class="anim-up" style="animation-delay: 100ms;">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th style="width: 31%;">Қызмет санаты</th>
+                <th style="width: 23%; color: var(--aws); background: var(--aws-bg);">AWS</th>
+                <th style="width: 23%; color: var(--azure); background: var(--azure-bg);">Microsoft Azure</th>
+                <th style="width: 23%; color: var(--gcp); background: var(--gcp-bg);">Google Cloud</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Виртуалды сервер</strong> (IaaS)</td>
+                <td>Amazon EC2</td>
+                <td>Azure VMs</td>
+                <td>Compute Engine</td>
+              </tr>
+              <tr>
+                <td><strong>Файл қоймасы</strong> (Storage)</td>
+                <td>Amazon S3</td>
+                <td>Blob Storage</td>
+                <td>Cloud Storage</td>
+              </tr>
+              <tr>
+                <td><strong>Дерекқор</strong> (SQL)</td>
+                <td>Amazon RDS</td>
+                <td>Azure SQL DB</td>
+                <td>Cloud SQL</td>
+              </tr>
+              <tr>
+                <td><strong>Серверсіз код</strong> (FaaS)</td>
+                <td>AWS Lambda</td>
+                <td>Azure Functions</td>
+                <td>Cloud Functions</td>
+              </tr>
+              <tr>
+                <td><strong>Контейнерлер</strong> (K8s)</td>
+                <td>Amazon EKS</td>
+                <td>Azure AKS</td>
+                <td>Google GKE</td>
+              </tr>
+              <tr>
+                <td><strong>Үлкен деректер</strong> (Big Data)</td>
+                <td>Redshift</td>
+                <td>Synapse Analytics</td>
+                <td>BigQuery</td>
+              </tr>
+              <tr>
+                <td><strong>Жасанды интеллект</strong> (AI)</td>
+                <td>SageMaker / Bedrock</td>
+                <td>Azure OpenAI</td>
+                <td>Vertex AI / Gemini</td>
+              </tr>
+              <tr>
+                <td><strong>Тегін сынау</strong> (Free Tier)</td>
+                <td>12 ай базалық тегін</td>
+                <td>$200 бонус (30 күн)</td>
+                <td>$300 бонус (90 күн)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Оң жақ: Бағаны үнемдеудің 3 тәсілі -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="panel anim-up" style="animation-delay: 180ms; padding: 20px 24px;">
+            <span class="tag" style="background: var(--accent-soft); color: var(--accent);">1. ON-DEMAND</span>
+            <h3 style="font-size: 20px; font-weight: 700; margin-top: 8px;">Сағаттық / секундтық төлем</h3>
+            <p style="font-size: 16px; color: var(--ink-70); margin-top: 6px; line-height: 1.45;">
+              Міндеттеме жоқ. Қонақүйге 1 күнге кірген сияқты — икемді, бірақ ең стандартты баға.
+            </p>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 240ms; padding: 20px 24px;">
+            <span class="tag" style="background: var(--gcp-bg); color: var(--gcp);">2. RESERVED / COMMITTED</span>
+            <h3 style="font-size: 20px; font-weight: 700; margin-top: 8px;">1–3 жылға брондау (−60%)</h3>
+            <p style="font-size: 16px; color: var(--ink-70); margin-top: 6px; line-height: 1.45;">
+              Пәтерді ұзақ мерзімге жалдау сияқты — тұрақты жобаларда шығынды екі есе азайтады.
+            </p>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 300ms; padding: 20px 24px;">
+            <span class="tag" style="background: var(--aws-bg); color: var(--aws);">3. SPOT / PREEMPTIBLE</span>
+            <h3 style="font-size: 20px; font-weight: 700; margin-top: 8px;">Бос қуатты сатып алу (−85%)</h3>
+            <p style="font-size: 16px; color: var(--ink-70); margin-top: 6px; line-height: 1.45;">
+              «Ыстық тур» сияқты өте арзан, бірақ бос орын керек болса провайдер өшіруі мүмкін. Тестілеу мен AI-ға таптырмас.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>САЛЫСТЫРУ · СЕРВИСТЕР ЖӘНЕ БАҒА МОДЕЛЬДЕРІ</span>
+        <span>13 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 14: ПРАКТИКАЛЫҚ КЕЙСТЕР — ҚАЙ ЖОБАҒА ҚАЙСЫСЫ ТИІМДІ?
+         ======================================================================== -->
+    <section class="slide" data-idx="13" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">13</span><span>ПРАКТИКАЛЫҚ ҚОЛДАНУ</span></div>
+        <span>REAL-WORLD ARCHITECTURES</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Практикалық кейстер: Қай жобаға қай бұлтты таңдаймыз?</h2>
+        <p class="slide-lead">
+          Әр бизнес-міндеттің өз ерекшелігі бар — төменде төрт нақты өмірлік сценарийдің оңтайлы шешімі көрсетілген.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 24px; flex: 1;">
+        <!-- Кейс 1 -->
+        <div class="panel anim-up" style="animation-delay: 100ms; border-left: 6px solid var(--aws-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--aws-bg); color: var(--aws);">КЕЙС 01 · МАРКЕТПЛЕЙС / СТАРТАП</span>
+              <span style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--aws);">AWS (IaaS + PaaS)</span>
+            </div>
+            <h3 style="font-size: 23px; font-weight: 700; margin-top: 12px;">Трафигі күрт өсетін интернет-дүкен</h3>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 8px; line-height: 1.5;">
+              Жай күндері 500 клиент, ал мерекеде 80 000 клиент кіреді. AWS Auto-Scaling + CloudFront сайттың жылдамдығын сақтап, артық шығынды болдырмайды.
+            </p>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-50); border-top: 1px solid var(--line-subtle); padding-top: 10px;">
+            Стек: EC2 + S3 + RDS + CloudFront
+          </div>
+        </div>
+
+        <!-- Кейс 2 -->
+        <div class="panel anim-up" style="animation-delay: 180ms; border-left: 6px solid var(--azure-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--azure-bg); color: var(--azure);">КЕЙС 02 · БАНК / УНИВЕРСИТЕТ</span>
+              <span style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--azure);">Microsoft Azure (Hybrid)</span>
+            </div>
+            <h3 style="font-size: 23px; font-weight: 700; margin-top: 12px;">Құпия база мен корпоративтік желі</h3>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 8px; line-height: 1.5;">
+              Барлық кеңсе Windows пен Office 365 қолданады, ал клиенттер дерегі ел ішіндегі серверде қалуы тиіс. Azure Arc екі ортаны қауіпсіз біріктіреді.
+            </p>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-50); border-top: 1px solid var(--line-subtle); padding-top: 10px;">
+            Стек: Azure Arc + Entra ID + Azure SQL
+          </div>
+        </div>
+
+        <!-- Кейс 3 -->
+        <div class="panel anim-up" style="animation-delay: 260ms; border-left: 6px solid var(--gcp-bright); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--gcp-bg); color: var(--gcp);">КЕЙС 03 · AI ЖӘНЕ BIG DATA</span>
+              <span style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--gcp);">Google Cloud (PaaS)</span>
+            </div>
+            <h3 style="font-size: 23px; font-weight: 700; margin-top: 12px;">Ұсыныс жүйесі мен чат-бот жасау</h3>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 8px; line-height: 1.5;">
+              Миллиондаған чекті талдап, клиентке жеке ұсыныс беретін нейрожелі оқыту керек. BigQuery мен Vertex AI есептеуді ең жылдам әрі арзан орындайды.
+            </p>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-50); border-top: 1px solid var(--line-subtle); padding-top: 10px;">
+            Стек: BigQuery + Vertex AI + Cloud Run
+          </div>
+        </div>
+
+        <!-- Кейс 4 -->
+        <div class="panel anim-up" style="animation-delay: 340ms; border-left: 6px solid var(--paas); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="tag" style="background: var(--paas-bg); color: var(--paas);">КЕЙС 04 · ШАҒЫН КОМПАНИЯ</span>
+              <span style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--paas);">SaaS экожүйесі</span>
+            </div>
+            <h3 style="font-size: 23px; font-weight: 700; margin-top: 12px;">ІТ-бөлімсіз цифрлық кеңсе ашу</h3>
+            <p style="font-size: 18px; color: var(--ink-70); margin-top: 8px; line-height: 1.5;">
+              20 қызметкерге пошта, бейнеқоңырау, құжат алмасу және CRM керек. Сервер жалдамай-ақ дайын SaaS жазылымымен 1 күнде жұмыс бастауға болады.
+            </p>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 15px; color: var(--ink-50); border-top: 1px solid var(--line-subtle); padding-top: 10px;">
+            Стек: Google Workspace / Microsoft 365 + Notion
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ПРАКТИКА · БИЗНЕС СЦЕНАРИЙЛЕР</span>
+        <span>14 / 15</span>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         СЛАЙД 15: ҚОРЫТЫНДЫ ЖӘНЕ ҚОРҒАУДЫ АЯҚТАУ
+         ======================================================================== -->
+    <section class="slide" data-idx="14" hidden>
+      <div class="top-bar">
+        <div class="top-bar-left"><span class="top-bar-num">14</span><span>ҚОРЫТЫНДЫ ТҰЖЫРЫМДАР</span></div>
+        <span>CONCLUSION</span>
+      </div>
+
+      <div class="slide-header anim-up">
+        <h2 class="slide-h2">Курстық жұмыс бойынша негізгі қорытындылар</h2>
+        <p class="slide-lead">
+          Бұлттық платформаны және қызмет моделін дұрыс таңдау — кез келген заманауи цифрлық жобаның тиімділігін айқындайды.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; flex: 1;">
+        <!-- Сол жақ: 4 негізгі тұжырым -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="panel anim-up" style="animation-delay: 100ms; padding: 20px 24px; display: flex; gap: 18px;">
+            <span style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--accent);">01</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Бұлттық модель шығынды капиталдықтан операциялыққа ауыстырады</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 4px;">Компаниялар сервер сатып алуға миллиондаған қаражат жұмсамай, тек нақты тұтынған ресурсы үшін төлейді.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 180ms; padding: 20px 24px; display: flex; gap: 18px;">
+            <span style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--paas);">02</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">IaaS, PaaS және SaaS — бір-бірін толықтыратын деңгейлер</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 4px;">IaaS — максималды бақылау, PaaS — жылдам әзірлеу, SaaS — техникалық күрделіліксіз дайын шешім.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 260ms; padding: 20px 24px; display: flex; gap: 18px;">
+            <span style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--saas);">03</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">«Ең үздік жалғыз бұлт» жоқ — нақты міндетке сай үздік таңдау бар</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 4px;">AWS — әмбебаптық, Azure — корпоративтік және гибридті орта, Google Cloud — Big Data және AI көшбасшысы.</div>
+            </div>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 340ms; padding: 20px 24px; display: flex; gap: 18px;">
+            <span style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--aws);">04</span>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Заманауи тренд — Multi-Cloud және FinOps</div>
+              <div style="font-size: 17px; color: var(--ink-70); margin-top: 4px;">Ірі ұйымдар тәуекелді азайту үшін бірнеше бұлтты қатар қолданып, шығындарды автоматты оңтайландырады.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Оң жақ: Шешім қабылдау алгоритмі + Алғыс блогы -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="panel anim-up" style="animation-delay: 220ms; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
+            <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink-50);">ТАҢДАУ АЛГОРИТМІ</div>
+            <svg viewBox="0 0 460 235" width="100%">
+              <rect x="65" y="8" width="330" height="50" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+              <text x="230" y="39" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#141413">1. Бизнес міндет пен бюджет</text>
+
+              <line x1="230" y1="58" x2="230" y2="86" stroke="#76746e" stroke-width="2.2"/>
+              <polygon points="224,84 230,94 236,84" fill="#76746e"/>
+
+              <rect x="45" y="94" width="370" height="50" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+              <text x="230" y="125" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="18" fill="#141413">2. Қызмет моделі: IaaS / PaaS / SaaS</text>
+
+              <line x1="230" y1="144" x2="230" y2="172" stroke="#76746e" stroke-width="2.2"/>
+              <polygon points="224,170 230,180 236,170" fill="#76746e"/>
+
+              <rect x="25" y="180" width="410" height="48" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+              <text x="230" y="210" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="17" fill="#141413">3. Платформа: AWS · Azure · Google Cloud</text>
+            </svg>
+          </div>
+
+          <div class="panel anim-up" style="animation-delay: 320ms; background: var(--ink-100); border-color: var(--ink-100); color: #ffffff; text-align: center; padding: 30px 26px;">
+            <div style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em;">Назарларыңызға рақмет!</div>
+            <div style="font-size: 19px; color: #c7d2fe; margin-top: 8px;">Сұрақтарыңызға жауап беруге дайынмын.</div>
+            <div style="font-family: var(--font-mono); font-size: 15px; color: #a8a59e; margin-top: 14px;">Рашитов Ришат</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>ҚОРЫТЫНДЫ · КУРСТЫҚ ЖҰМЫС</span>
+        <span>15 / 15</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Төменгі интерактивті басқару панелі (HUD) -->
+<nav class="hud-bar" aria-label="Слайдтарды басқару">
+  <button class="hud-btn" id="btn-prev" title="Алдыңғы слайд (←)" aria-label="Алдыңғы слайд">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+
+  <div class="hud-dots" id="hud-dots"></div>
+
+  <span class="hud-counter"><span id="cur-num">01</span> / <span id="tot-num">15</span></span>
+
+  <button class="hud-btn" id="btn-next" title="Келесі слайд (→ немесе Бос орын)" aria-label="Келесі слайд">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+
+  <div class="hud-divider"></div>
+
+  <button class="hud-btn" id="btn-fs" title="Толық экран (F)" aria-label="Толық экран режимі">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"></polyline>
+      <polyline points="9 21 3 21 3 15"></polyline>
+      <line x1="21" y1="3" x2="14" y2="10"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+  </button>
+</nav>
+
+<script>
+  /**
+   * Презентацияны басқару скрипті:
+   * - 1920x1080 слайдты кез келген экранға пропорционалды масштабтау
+   * - Пернетақта (←/→, Пробел, Home, End, F — толық экран), батырмалар және свайп
+   * - Прогресс-жолақты және кіру анимацияларын жаңарту
+   */
+  (function () {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const frame = document.getElementById('deck-frame');
+    const progressFill = document.getElementById('progress-fill');
+    const curNum = document.getElementById('cur-num');
+    const totNum = document.getElementById('tot-num');
+    const dotsBox = document.getElementById('hud-dots');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnFs = document.getElementById('btn-fs');
+
+    const total = slides.length;
+    let index = 0;
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+    totNum.textContent = pad2(total);
+
+    // Индикатор нүктелерін құру
+    const dots = slides.map((_, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'hud-dot' + (i === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `${i + 1}-слайдқа өту`);
+      btn.addEventListener('click', () => go(i));
+      dotsBox.appendChild(btn);
+      return btn;
+    });
+
+    // Масштабтау
+    function fit() {
+      const marginX = 36;
+      const marginY = 64;
+      const availW = Math.max(320, window.innerWidth - marginX);
+      const availH = Math.max(200, window.innerHeight - marginY);
+      const scale = Math.min(availW / 1920, availH / 1080);
+      frame.style.transform = `scale(${scale})`;
+    }
+
+    // Анимацияны қайта іске қосу
+    function replay(slideEl) {
+      const animated = slideEl.querySelectorAll('.anim-up, .anim-rule');
+      animated.forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+
+    // Слайдқа ауысу
+    function go(nextIdx) {
+      index = Math.max(0, Math.min(total - 1, nextIdx));
+
+      slides.forEach((s, i) => {
+        const active = i === index;
+        s.hidden = !active;
+        if (active) replay(s);
+      });
+
+      dots.forEach((d, i) => d.classList.toggle('active', i === index));
+      curNum.textContent = pad2(index + 1);
+      progressFill.style.width = `${((index + 1) / total) * 100}%`;
+
+      btnPrev.disabled = index === 0;
+      btnNext.disabled = index === total - 1;
+    }
+
+    const next = () => { if (index < total - 1) go(index + 1); };
+    const prev = () => { if (index > 0) go(index - 1); };
+
+    // Толық экран режимі
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        // Iframe шектеуі болса, елемей өту
+      }
+    }
+
+    btnPrev.addEventListener('click', prev);
+    btnNext.addEventListener('click', next);
+    btnFs.addEventListener('click', toggleFullscreen);
+
+    // Пернетақта оқиғалары
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault();
+        next();
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        prev();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        go(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        go(total - 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    // Сенсорлық свайп
+    let sx = 0, sy = 0;
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) next();
+          else prev();
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', fit);
+    document.addEventListener('fullscreenchange', fit);
+    fit();
+    go(0);
+  })();
+</script>
+</body>
+</html>
